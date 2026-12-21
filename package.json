@@ -1,0 +1,19 @@
+{
+  "name": "claudeignore",
+  "version": "0.2.0",
+  "description": "Make .claudeignore files stop Claude Code from reading the files they list.",
+  "license": "MIT",
+  "repository": "github:FxnnBT/claudeignore",
+  "bin": {
+    "claudeignore": "src/claudeignore.js"
+  },
+  "files": [
+    "src"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

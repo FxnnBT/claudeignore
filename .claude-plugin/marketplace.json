@@ -1,0 +1,14 @@
+{
+  "name": "claudeignore",
+  "description": "The claudeignore plugin: .claudeignore files that Claude Code enforces.",
+  "owner": {
+    "name": "Fxnn"
+  },
+  "plugins": [
+    {
+      "name": "claudeignore",
+      "source": "./",
+      "description": "Make .claudeignore files stop Claude Code from reading the files they list."
+    }
+  ]
+}

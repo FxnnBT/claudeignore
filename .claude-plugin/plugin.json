@@ -1,0 +1,9 @@
+{
+  "name": "claudeignore",
+  "version": "0.2.0",
+  "description": "Make .claudeignore files stop Claude Code from reading the files they list.",
+  "author": { "name": "Fxnn" },
+  "repository": "https://github.com/FxnnBT/claudeignore",
+  "license": "MIT",
+  "keywords": ["security", "secrets", "dotenv", "ignore"]
+}
