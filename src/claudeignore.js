@@ -49,9 +49,16 @@ const TAMPER = /\bclaudeignore(?:\.js)?["']?\s+uninstall\b|\bplugin\s+(?:uninsta
 const DEFAULT_GLOBAL = `# Global .claudeignore: Claude Code can't read these anywhere on this machine.
 # gitignore syntax. A pattern without a "/" matches at any depth; one with a "/" is relative to your home folder.
 # A .claudeignore inside a project or folder applies to that folder and everything below it.
-# "!" negation is not supported: a listed file stays blocked.
+# "!" lines are not supported, so secret .env files are listed by name and examples (.env.example) stay readable.
 .env
-.env.*
+.env.local
+.env.*.local
+.env.dev
+.env.development
+.env.prod
+.env.production
+.env.staging
+.env.test
 *.pem
 .ssh/
 .aws/credentials
@@ -67,7 +74,8 @@ function compile(file, base) {
   for (let line of text.split(/\r?\n/)) {
     line = line.trim();
     if (!line || line.startsWith('#')) continue;
-    if (line.startsWith('!')) { warn(`${file}: "${line}" skipped, negation is not supported`); continue; }
+    // Deny rules can't make exceptions, and [!x] / [^x] don't negate in them (tested live), so "!" can't be enforced.
+    if (line.startsWith('!')) { warn(`${file}: "${line}" skipped. "!" can't be enforced; list the files to block by name instead`); continue; }
     if (line.startsWith('\\')) line = line.slice(1);
     let p = line.replace(/\/+$/, '');
     const anchored = p.includes('/'); // gitignore: a slash anywhere but the end anchors to the file's folder

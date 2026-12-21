@@ -6,7 +6,9 @@ const path = require('path');
 const { spawnSync } = require('child_process');
 
 // A fake home and managed folder, set before the module loads, so nothing touches the real ~/.claude.
-const tmp = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), 'claudeignore-')));
+// Not under os.tmpdir(): on Windows that sits inside the real home, whose .claudeignore would then apply.
+const tmp = fs.realpathSync(fs.mkdtempSync(path.join(__dirname, 'tmp-')));
+test.after(() => fs.rmSync(tmp, { recursive: true, force: true }));
 const home = path.join(tmp, 'home');
 const proj = path.join(tmp, 'proj');
 const managed = path.join(tmp, 'managed');
@@ -19,7 +21,7 @@ const { hooksFor, isIgnored, toPosix } = require(BIN);
 const WIN = process.platform === 'win32';
 
 const write = (p, text) => { fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, text); };
-write(path.join(home, '.claudeignore'), '# global\n.env\n.aws/credentials\n!.env.example\n');
+write(path.join(home, '.claudeignore'), '# global\n.env\n.env.prod\n!.env.example\n.aws/credentials\n');
 write(path.join(proj, '.claudeignore'), 'secrets/\n/config.json\n');
 write(path.join(proj, 'sub', '.claudeignore'), '*.pem\n');
 write(path.join(proj, '.env'), 'SECRET=hunter2\n');
@@ -47,6 +49,7 @@ test('global, project and folder scopes', () => {
   assert.ok(!ignored('proj/key.pem'), 'folder-scoped file does not reach its parent');
   assert.ok(!ignored('proj/readme.md'));
   assert.ok(!ignored('proj/.env.example'));
+  assert.ok(ignored('proj/.env.prod'));
 });
 
 test('a symlink to an ignored file is ignored', t => {
@@ -186,5 +189,8 @@ test('the first sync creates a default global list', () => {
   fs.mkdirSync(fresh);
   const env = { ...process.env, HOME: fresh, USERPROFILE: fresh };
   assert.equal(cli(['sync'], undefined, env).status, 0);
-  assert.match(fs.readFileSync(path.join(fresh, '.claudeignore'), 'utf8'), /^\.env$/m);
+  const text = fs.readFileSync(path.join(fresh, '.claudeignore'), 'utf8');
+  assert.match(text, /^\.env$/m);
+  assert.match(text, /^\.env\.production$/m);
+  assert.doesNotMatch(text, /^\.env\.\*$/m, 'the defaults leave .env.example readable');
 });

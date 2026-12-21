@@ -52,7 +52,7 @@ The syntax is gitignore's:
 ```gitignore
 # no slash: matches at any depth below this file's folder
 .env
-.env.*
+.env.production
 *.pem
 # a folder and everything in it
 secrets/
@@ -62,6 +62,7 @@ secrets/
 
 In the global file, a pattern that contains a slash is relative to your home folder, for example `.aws/credentials`.
 `!` negation is not supported: Claude Code deny rules can't be overridden, so a negated line is skipped with a warning.
+To keep example files like `.env.example` readable, name the secret files instead of using `.env.*`. The default global file does this.
 
 ## Commands
 
